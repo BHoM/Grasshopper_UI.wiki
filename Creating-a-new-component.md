@@ -11,3 +11,10 @@ Benefits are:
 ![](https://ibb.co/e5EQzQ)
 3. Automatic preview of BHoM geometries. The display will be a little different from the Grasshopper one.
 ![](https://ibb.co/edhdKQ)
+
+### FAQs
+1. > ***Q:*** My points or geometries are not displayed in the correct position compared to the Grasshopper geometries<br>
+How can i solve this?<br>
+   ***A:*** This display is a Rhinoceros/Grasshopper issue in rendering geometries.
+From the Canvas Toolbar on the right hand side, disable the `Bump Preview` option<br>
+![](https://ibb.co/bV4ook)
