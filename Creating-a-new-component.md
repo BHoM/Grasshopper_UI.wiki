@@ -17,4 +17,4 @@ Benefits are:
 How can i solve this?<br>
    ***A:*** This display is a Rhinoceros/Grasshopper issue in rendering geometries.
 From the Canvas Toolbar on the right hand side, disable the `Bump Preview` option<br>
-![](https://ibb.co/bV4ook)
+[[File:https://ibb.co/bV4ook]]
