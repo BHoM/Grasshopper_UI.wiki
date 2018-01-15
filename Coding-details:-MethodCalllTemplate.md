@@ -133,7 +133,7 @@ This part is taken of by the method `UpdateInputs(List<ParameterInfo> inputs, Ty
 
 The methods for registering an input/output are not really interesting since they are just taking care of Grasshopper details but they are worth mentioning for completing. They also call the `GetGH_Param(Type type, string name)`. This method is in charge of defining the type of object supported by that input/output. 
 
-``````
+```
 protected void RegisterInputParameter(Type type, string name, object defaultVal = null)
 {
 	dynamic p = GetGH_Param(type, name);
@@ -154,3 +154,72 @@ protected void RegisterOutputParameter(Type type)
 		Params.RegisterOutputParam(GetGH_Param(type, ""));
 }
 ```
+
+# Saving the component
+
+That bit is super trivial, we simply override the write and Read methods from the GH_Component we inherit from. The writer just add this set of info the base writer:
+- Assembly qualified name of the type containing the method
+- Name of the method represented by that component
+- Number of parameters
+- Type of each parameter (stored using the assembly qualified name)
+
+The Reader is no much more difficult. It reads everything out and uses the info listed above to restore the component. That can be summarized by those 3 lines of code:
+
+```
+RestoreMethod(Type.GetType(typeString), methodName, paramTypes);
+if (m_Method != null)
+    ComputerDaGets(m_Method.GetParameters().ToList());
+```
+
+The RestoreMethod function is in charge of looking through all the public methods of that type and selecting teh one that corresponds to the method name and list of parameters.
+
+
+# Using the template
+
+To wrap things up, let's look at an example of a class using this template:
+
+```
+public class QueryBHoM : MethodCallTemplate
+{
+	/*******************************************/
+	/**** Properties                        ****/
+	/*******************************************/
+
+	public override Guid ComponentGuid { get; } = new Guid("63DA0CAC-87BC-48AC-9C49-1D1B2F06BE83"); 
+
+	protected override System.Drawing.Bitmap Internal_Icon_24x24 { get; } = Properties.Resources.Query; 
+
+	public override GH_Exposure Exposure { get; } = GH_Exposure.secondary; 
+
+
+	/*******************************************/
+	/**** Constructors                      ****/
+	/*******************************************/
+
+	public QueryBHoM() : base("Query BHoM Object", "QueryBHoM", "Query information about a BHoMObject", "Alligator", " Engine") {}
+
+
+	/*******************************************/
+	/**** Override Methods                  ****/
+	/*******************************************/
+
+	protected override Tree<MethodBase> GetRelevantMethods()
+	{
+		Tree<MethodBase> root = new Tree<MethodBase> { Name = "Select query" };
+
+		foreach (MethodBase method in BH.Engine.Reflection.Query.BHoMMethodList().Where(x => x.DeclaringType.Name == "Query")) 
+		{
+			AddMethodToTree(root, method);
+		}
+			
+		return root;
+	}
+
+	/*******************************************/
+}
+```
+
+So if we ignore the usual definition of properties and constructor required for any Grasshopper component, the only thing left to do is to override the `GetRelevantMethods()`. 
+- The tree is given the name that corresponds to what is written on the top level of the drop-down menu
+- `BH.Engine.Reflection.Query.BHoMMethodList().Where(x => x.DeclaringType.Name == "Query")` is collecting all the methods that are stored in the "Query" class.
+- `AddMethodToTree` is the helper method we discussed earlier.
