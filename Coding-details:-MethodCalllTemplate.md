@@ -12,6 +12,8 @@ We'll discuss the four meaningful parts of MethodCalllTemplate:
 - Saving the component so it is still corresponding to the selected method once the file is re-opened
 - Using the template to create new MethodCall components
 
+The full code is available [here](https://github.com/BuroHappoldEngineering/Grasshopper_Toolkit/blob/BHoM-Clean-up/Alligator/Templates/MethodCallTemplate.cs)
+
 # Creating the menu
 
 In term of filling the menu itself, nothing very complicated here. We get the method tree from the GetRelevantMethods() provided by the component implementing the template. This is a tree, not a list so the final component has control over the way the methods are organised. This template provides helper to create that tree though. We'll talk about that in the next section.
