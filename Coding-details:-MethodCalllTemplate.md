@@ -6,7 +6,7 @@ This template allows you to easily create new MethodCall components. A MethodCal
 
 As you can see, the component start in a generic form without input or output. The user then select the method he wants to use from the component's menu and the components that update itself to match that method. The template itself takes care of most of the complexity involved in that process. The only thing required to create a new MethodCall component is to provide a GetRelevantMethods() function to define the methods that will be exposed. Let's get into the details on how we get to that.
 
-We'll discuss about the four meaningful parts of MethodCalllTemplate:
+We'll discuss the four meaningful parts of MethodCalllTemplate:
 - Creating the menu that lists all the methods available
 - Transforming the component to represent the method selected by the user
 - Saving the component so it is still corresponding to the selected method once the file is re-opened
