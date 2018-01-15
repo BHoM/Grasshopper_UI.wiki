@@ -34,6 +34,28 @@ For those unused to it, notice that `MethodBase` is a class definition from `Sys
 
 Same thing for the search section. We first filter the list of method using the content of the search input (note that spaces are used as separator for multi-words search). We then add the remaining method to the menu below the search. As for the drop-down menu, we store the link between the menu items and the methods in `m_MethodLinks`.
 
+### Creating a tree
+
+Two methods are provided to help you add a method to a tree:
+- `AddMethodToTree(Tree<MethodBase> tree, MethodBase method)`. This uses the namespace followed by the type of the first argument (we use injection method, remember?) to define the path in the tree. This can be summarised in the two lines below (where typeName is the type of the first argument). We skip the first two parts of the namespace because they are always the same (BH.Engine):
+  - `IEnumerable<string> path = method.DeclaringType.Namespace.Split('.').Skip(2).Concat(new string[] { typeName });`
+  - `AddMethodToTree(tree, path, method);`
+- `AddMethodToTree(Tree<MethodBase> tree, IEnumerable<string> path, MethodBase method)`. This goes down the tree following teh path and creating branches when they don't exist yet. The tree node for the method itself is created using the name of the method and its parameters. We call `GetMethodString(methodName, method.GetParameters());` for that.
+
+One more method is provided to build the string representation of your method: `GetMethodString(string methodName, ParameterInfo[] parameters)`. You can either override it if you are still using AddMethodToTree or call it directly if you are writing your own version of AddMethodToTree. That method is pretty self explanatory:
+
+```
+protected virtual string GetMethodString(string methodName, ParameterInfo[] parameters)   
+{
+	string name = methodName + "(";
+	if (parameters.Length > 0)
+		name += parameters.Select(x => x.Name).Aggregate((x, y) => x + ", " + y);
+	name += ")";
+
+	return name;
+}
+```
+
 # Transforming the component
 
 The transformation appends when a menu item is clicked:
@@ -107,5 +129,28 @@ This part is taken of by the method `UpdateInputs(List<ParameterInfo> inputs, Ty
 - Register the output parameter with Grasshopper
 - Ask Grasshopper to refresh the component
 
-### Register an input parameter with Grasshopper
+### Register an input/output parameter with Grasshopper
 
+The methods for registering an input/output are not really interesting since they are just taking care of Grasshopper details but they are worth mentioning for completing. They also call the `GetGH_Param(Type type, string name)`. This method is in charge of defining the type of object supported by that input/output. 
+
+``````
+protected void RegisterInputParameter(Type type, string name, object defaultVal = null)
+{
+	dynamic p = GetGH_Param(type, name);
+
+	if (defaultVal != null)
+		p.SetPersistentData(defaultVal);
+
+	Params.RegisterInputParam(p);
+}
+
+/*************************************/
+
+protected void RegisterOutputParameter(Type type)
+{
+	if (typeof(IBHoMGeometry).IsAssignableFrom(type))
+		Params.RegisterOutputParam(new Param_Geometry { NickName = "" });
+	else
+		Params.RegisterOutputParam(GetGH_Param(type, ""));
+}
+```
